@@ -90,15 +90,15 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
     private static final int CAT_HELP_ABOUT  = 8;
 
     private static final String[] CATEGORY_TITLES = {
-            "联机",
-            "画面",
-            "镜头",
-            "操作",
-            "音频",
-            "界面与聊天",
-            "截图库",
-            "问题反馈",
-            "帮助与关于"
+            "Multiplayer",
+            "Graphics",
+            "Camera",
+            "Controls",
+            "Audio",
+            "HUD & Chat",
+            "Screenshots",
+            "Logs",
+            "Help & About"
     };
 
     private int currentCategory = CAT_MULTIPLAYER;

@@ -28,9 +28,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -43,85 +40,50 @@ import com.joom.paranoid.Obfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.sampmobile.launcher.ui.GameDataImportDialog;
-import com.sampmobile.launcher.ui.adapter.PlayersAdapter;
-import com.sampmobile.launcher.ui.adapter.RulesAdapter;
 import com.sampmobile.launcher.ui.adapter.ServerAdapter;
 import com.sampmobile.launcher.ui.fragment.ModsManagerFragment;
 import com.sampmobile.launcher.ui.fragment.SettingsPageFragment;
-import com.sampmobile.launcher.ui.widget.GtaTabStrip;
 import com.sampmobile.launcher.utils.GameDataImporter;
-import com.sampmobile.launcher.utils.LauncherFonts;
 import com.sampmobile.launcher.utils.LauncherThemeManager;
-import com.sampmobile.launcher.utils.SampQuery;
 import com.sampmobile.launcher.utils.ServerModel;
 import com.sampmobile.launcher.utils.Utils;
 
+/**
+ * Portrait ShY main menu: Home / Play / Settings bottom navigation over the
+ * gold Shine background. Play holds the Favorite | Search server list;
+ * tapping a server opens the join dialog, long-pressing shows server options.
+ */
 @Obfuscate
 public class MainActivity extends AppCompatActivity implements LauncherThemeManager.ThemeListener {
 
-    private static final int PAGE_SERVERS = 0;
-    private static final int PAGE_MODS = 1;
+    private static final int PAGE_HOME = 0;
+    private static final int PAGE_PLAY = 1;
     private static final int PAGE_SETTINGS = 2;
+    private static final int PAGE_MODS = 3;
 
     private static final String TAG_MODS = "frag_mods";
     private static final String TAG_SETTINGS = "frag_settings";
-
-    private static final int[] SERVER_TAB_MODES = {
-            ServerAdapter.MODE_FAVORITES,
-            ServerAdapter.MODE_INTERNET,
-            ServerAdapter.MODE_RECENT
-    };
 
     private ServerAdapter serverAdapter;
     private List<ServerModel> serverModel;
     private SwipeRefreshLayout swipeRefreshLayout;
 
     private EditText searchEditText;
-    private TextView listCount;
     private TextView listEmpty;
     private boolean listLoading = true;
 
     private int currentTab = ServerAdapter.MODE_FAVORITES;
-
-    private int currentPage = PAGE_SERVERS;
+    private int currentPage = PAGE_HOME;
     private SettingsPageFragment.ViewBuilder settingsBuilder;
     private View[] pageViews;
     private ViewGroup[] navItems;
-    private View navIndicator;
-
-    private View infoEmpty;
-    private View infoBody;
-    private TextView infoServerName;
-    private TextView infoServerMeta;
-    private TextView infoAddress;
-    private View infoLock;
-    private TextView statPlayers;
-    private TextView statPing;
-    private TextView statLang;
-    private View playersHeader;
-    private View linksContainer;
-    private View discordRow;
-    private TextView discordText;
-    private View rulesHeader;
-    private ImageView btnFavorite;
-    private View btnDelete;
-    private RecyclerView playersList;
-    private TextView playersEmpty;
-    private PlayersAdapter playersAdapter;
-    private RecyclerView rulesList;
-    private RulesAdapter rulesAdapter;
-    private final List<String[]> playersData = new ArrayList<>();
-    private final List<String[]> rulesData = new ArrayList<>();
-    private String detailAddress;
-
-    private volatile int detailsGeneration = 0;
-    private final ExecutorService detailExecutor = Executors.newSingleThreadExecutor();
+    private TextView tabFavorite;
+    private TextView tabSearch;
+    private View searchContainer;
 
     private final ActivityResultLauncher<String[]> gameDataZipPicker =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
@@ -138,15 +100,18 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         if (isFinishing() || isDestroyed()) {
             return false;
         }
-        StringBuilder msg = new StringBuilder("未检测到完整游戏数据包（缺少 ");
-        msg.append(String.join("、", missing));
-        msg.append("）。\n\n请先使用 tools/build_gamedata.py 生成 gamedata.zip 传到手机任意位置，然后点击下方一键导入。");
         new AlertDialog.Builder(this)
-                .setTitle("缺少游戏数据包")
-                .setMessage(msg.toString())
-                .setPositiveButton("一键导入 .zip", (d, w) ->
+                .setTitle("Game files missing")
+                .setMessage("The game data pack is incomplete (missing "
+                        + String.join(", ", missing)
+                        + ").\n\nDownload files.zip from the splash screen, or import a .zip manually.")
+                .setPositiveButton("Download", (d, w) -> {
+                    startActivity(new Intent(this, SplashActivity.class));
+                    finish();
+                })
+                .setNeutralButton("Import .zip", (d, w) ->
                         gameDataZipPicker.launch(new String[]{"application/zip", "application/octet-stream", "*/*"}))
-                .setNegativeButton("取消", null)
+                .setNegativeButton("Cancel", null)
                 .show();
         return false;
     }
@@ -163,7 +128,6 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
             return;
         }
 
-        // draw under the display cutout: the rail and backdrop run edge to edge instead of leaving a black bar
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -178,15 +142,6 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         insets.setSystemBarsBehavior(
                 androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         insets.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
-
-        View navRail = findViewById(R.id.nav_rail);
-        View pageHost = findViewById(R.id.page_host);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, windowInsets) -> {
-            Insets cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
-            navRail.setPadding(cutout.left, 0, 0, 0);
-            pageHost.setPadding(0, 0, cutout.right, 0);
-            return windowInsets;
-        });
 
         getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("offline_mode", false).apply();
         com.sampmobile.launcher.utils.ModManager.ensureDirectories(this);
@@ -217,7 +172,6 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
                 ensurePageFragment(PAGE_SETTINGS);
                 return false;
             }
-            // an idle handler only fires once per idle period: queue a message so the next slot comes around
             getWindow().getDecorView().post(this::scheduleSettingsPrewarm);
             return false;
         });
@@ -225,12 +179,12 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
 
     private void initViews() {
         swipeRefreshLayout = findViewById(R.id.refresh);
-        swipeRefreshLayout.setColorSchemeColors(getColor(R.color.launcher_accent));
+        swipeRefreshLayout.setColorSchemeColors(getColor(R.color.shy_yellow));
         swipeRefreshLayout.setProgressBackgroundColorSchemeColor(getColor(R.color.launcher_surface_2));
         swipeRefreshLayout.setOnRefreshListener(this::refreshServers);
 
-        listCount = findViewById(R.id.list_count);
         listEmpty = findViewById(R.id.list_empty);
+        searchContainer = findViewById(R.id.search_container);
 
         searchEditText = findViewById(R.id.search_edit_text);
         searchEditText.addTextChangedListener(new TextWatcher() {
@@ -247,43 +201,6 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
             public void afterTextChanged(Editable s) {
             }
         });
-
-        infoEmpty = findViewById(R.id.info_empty);
-        infoBody = findViewById(R.id.info_body);
-        infoServerName = findViewById(R.id.info_server_name);
-        infoServerMeta = findViewById(R.id.info_server_meta);
-        infoAddress = findViewById(R.id.info_address);
-        infoLock = findViewById(R.id.info_lock);
-        statPlayers = findViewById(R.id.stat_players);
-        statPing = findViewById(R.id.stat_ping);
-        statLang = findViewById(R.id.stat_lang);
-        LauncherFonts.applyCondensed(statPlayers, statPing);
-        playersHeader = findViewById(R.id.players_header);
-        linksContainer = findViewById(R.id.links_container);
-        discordRow = findViewById(R.id.discord_row);
-        discordText = findViewById(R.id.discord_text);
-        rulesHeader = findViewById(R.id.rules_header);
-        btnFavorite = findViewById(R.id.btn_favorite);
-        btnDelete = findViewById(R.id.btn_delete);
-        playersList = findViewById(R.id.players_list);
-        playersEmpty = findViewById(R.id.players_empty);
-        rulesList = findViewById(R.id.rules_list);
-
-        playersAdapter = new PlayersAdapter(playersData);
-        playersList.setLayoutManager(new LinearLayoutManager(this));
-        playersList.setAdapter(playersAdapter);
-
-        rulesAdapter = new RulesAdapter(rulesData);
-        rulesList.setLayoutManager(new LinearLayoutManager(this));
-        rulesList.setAdapter(rulesAdapter);
-
-        findViewById(R.id.info_address_row).setOnClickListener(v -> {
-            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null && detailAddress != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("server", detailAddress));
-                Toast.makeText(this, R.string.address_copied, Toast.LENGTH_SHORT).show();
-            }
-        });
     }
 
     private void initServerList() {
@@ -292,13 +209,17 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         RecyclerView recyclerView = findViewById(R.id.servers_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setHasFixedSize(true);
-        // ping results land row by row; the default change animation would make every row blink
         if (recyclerView.getItemAnimator() instanceof SimpleItemAnimator) {
             ((SimpleItemAnimator) recyclerView.getItemAnimator()).setSupportsChangeAnimations(false);
         }
 
         serverAdapter = new ServerAdapter(this, serverModel, ServerAdapter.MODE_FAVORITES);
-        serverAdapter.setOnServerSelectListener(this::onServerSelected);
+        serverAdapter.setOnServerSelectListener(server -> {
+            if (server != null) {
+                connectToServer(server);
+            }
+        });
+        serverAdapter.setOnServerLongClickListener(this::showServerOptions);
         serverAdapter.setOnListLoadedListener(() -> {
             swipeRefreshLayout.setRefreshing(false);
             listLoading = false;
@@ -327,8 +248,8 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
     }
 
     private void updateListMeta() {
+        if (serverAdapter == null || listEmpty == null) return;
         int count = serverAdapter.getItemCount();
-        listCount.setText(getString(R.string.servers_count, count));
         if (count > 0) {
             listEmpty.setVisibility(View.GONE);
             return;
@@ -340,8 +261,6 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
             message = R.string.servers_empty_search;
         } else if (currentTab == ServerAdapter.MODE_FAVORITES) {
             message = R.string.servers_empty_favorites;
-        } else if (currentTab == ServerAdapter.MODE_RECENT) {
-            message = R.string.servers_empty_recent;
         } else {
             message = R.string.servers_empty_internet;
         }
@@ -350,30 +269,29 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
     }
 
     private void initNavigation() {
-        GtaTabStrip serverTabs = findViewById(R.id.server_tabs);
-        serverTabs.setTabs(getString(R.string.tab_favorites), getString(R.string.tab_internet), getString(R.string.tab_recent));
-        serverTabs.setOnTabSelectedListener((index, reselected) -> selectTab(SERVER_TAB_MODES[index]));
+        tabFavorite = findViewById(R.id.tab_favorite);
+        tabSearch = findViewById(R.id.tab_search);
+        tabFavorite.setOnClickListener(v -> selectTab(ServerAdapter.MODE_FAVORITES));
+        tabSearch.setOnClickListener(v -> selectTab(ServerAdapter.MODE_INTERNET));
+        updateTabStyles();
 
         pageViews = new View[]{
+                findViewById(R.id.page_home),
                 findViewById(R.id.page_servers),
-                findViewById(R.id.page_mods),
-                findViewById(R.id.page_settings)
+                findViewById(R.id.page_settings),
+                findViewById(R.id.page_mods)
         };
         navItems = new ViewGroup[]{
-                findViewById(R.id.nav_servers),
-                findViewById(R.id.nav_mods),
+                findViewById(R.id.nav_home),
+                findViewById(R.id.nav_play),
                 findViewById(R.id.nav_settings)
         };
-        navIndicator = findViewById(R.id.nav_indicator);
+        int[] navPages = {PAGE_HOME, PAGE_PLAY, PAGE_SETTINGS};
         for (int i = 0; i < navItems.length; i++) {
-            final int page = i;
+            final int page = navPages[i];
             navItems[i].setOnClickListener(v -> showPage(page));
         }
-
-        findViewById(R.id.nav_offline).setOnClickListener(v -> showOfflineDialog());
-        findViewById(R.id.nav_exit).setOnClickListener(v -> quitApp());
-
-        updateNavStyles(false);
+        updateNavStyles();
     }
 
     private void selectTab(int mode) {
@@ -383,32 +301,32 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         }
         currentTab = mode;
         listLoading = true;
+        updateTabStyles();
+        searchContainer.setVisibility(mode == ServerAdapter.MODE_INTERNET ? View.VISIBLE : View.GONE);
+        if (mode == ServerAdapter.MODE_FAVORITES) {
+            searchEditText.setText("");
+        }
         serverAdapter.selectMode(mode);
-        updateDeleteVisibility();
+        updateListMeta();
     }
 
-    private void updateNavStyles(boolean animate) {
-        int accentColor = LauncherThemeManager.getAccentColor(this);
-        int dimColor = getColor(R.color.launcher_text_dim);
+    private void updateTabStyles() {
+        boolean favorite = currentTab == ServerAdapter.MODE_FAVORITES;
+        tabFavorite.setBackgroundResource(favorite ? R.drawable.shy_segment_selected : 0);
+        tabSearch.setBackgroundResource(favorite ? 0 : R.drawable.shy_segment_selected);
+    }
 
+    private void updateNavStyles() {
+        int selectedColor = getColor(R.color.shy_nav_selected);
+        int normalColor = getColor(R.color.white);
+        int[] navPages = {PAGE_HOME, PAGE_PLAY, PAGE_SETTINGS};
         for (int i = 0; i < navItems.length; i++) {
-            int color = i == currentPage ? accentColor : dimColor;
+            int color = navPages[i] == currentPage ? selectedColor : normalColor;
             ((ImageView) navItems[i].getChildAt(0)).setImageTintList(ColorStateList.valueOf(color));
-            ((TextView) navItems[i].getChildAt(1)).setTextColor(color);
-        }
-
-        View target = navItems[currentPage];
-        if (!target.isLaidOut()) {
-            target.post(() -> updateNavStyles(false));
-            return;
-        }
-        navIndicator.setVisibility(View.VISIBLE);
-        navIndicator.animate().cancel();
-        if (animate) {
-            navIndicator.animate().translationY(target.getTop()).setDuration(240)
-                    .setInterpolator(new DecelerateInterpolator(1.8f)).start();
-        } else {
-            navIndicator.setTranslationY(target.getTop());
+            TextView label = (TextView) navItems[i].getChildAt(1);
+            label.setTextColor(color);
+            label.setTypeface(null, navPages[i] == currentPage
+                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
     }
 
@@ -433,7 +351,7 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
     private void showPage(int page) {
         if (page == currentPage) return;
 
-        if (page != PAGE_SERVERS) {
+        if (page == PAGE_SETTINGS || page == PAGE_MODS) {
             Fragment frag = ensurePageFragment(page);
             if (frag instanceof SettingsPageFragment) {
                 ((SettingsPageFragment) frag).onPageShown();
@@ -461,7 +379,7 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         in.animate().alpha(1f).translationY(0f).setDuration(200)
                 .setInterpolator(new DecelerateInterpolator(1.6f)).start();
 
-        updateNavStyles(true);
+        updateNavStyles();
     }
 
     @Override
@@ -470,27 +388,17 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         if (swipeRefreshLayout != null) {
             swipeRefreshLayout.setColorSchemeColors(accentColor);
         }
-        if (navIndicator != null) {
-            navIndicator.setBackground(LauncherThemeManager.createNavIndicatorDrawable(this, accentColor));
-            updateNavStyles(false);
-        }
-        View btnJoin = findViewById(R.id.btn_join);
-        if (btnJoin != null) {
-            btnJoin.setBackgroundTintList(ColorStateList.valueOf(accentColor));
-        }
         if (serverAdapter != null) {
             serverAdapter.notifyDataSetChanged();
-            if (serverAdapter.getSelected() != null) {
-                updateFavoriteButton(serverAdapter.getSelected());
-            }
         }
+        updateNavStyles();
     }
 
     private void initButtons() {
-        findViewById(R.id.btn_join).setOnClickListener(v -> connectToSelectedServer());
         findViewById(R.id.btn_add).setOnClickListener(v -> showAddServerDialog());
         findViewById(R.id.btn_refresh).setOnClickListener(v -> refreshServers());
-        findViewById(R.id.btn_delete).setOnClickListener(v -> deleteSelectedServer());
+        findViewById(R.id.btn_mods).setOnClickListener(v -> showPage(PAGE_MODS));
+        findViewById(R.id.btn_offline).setOnClickListener(v -> showOfflineDialog());
     }
 
     public void refreshServers() {
@@ -499,172 +407,40 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         serverAdapter.refresh();
     }
 
-    private void updateDeleteVisibility() {
-        boolean deletable = serverAdapter.getSelected() != null
-                && currentTab == ServerAdapter.MODE_RECENT;
-        btnDelete.setVisibility(deletable ? View.VISIBLE : View.GONE);
-    }
-
-    private void deleteSelectedServer() {
-        if (serverAdapter.deleteSelected()) {
-            Toast.makeText(this, R.string.server_removed, Toast.LENGTH_SHORT).show();
-        } else {
-            Toast.makeText(this, R.string.delete_not_supported, Toast.LENGTH_SHORT).show();
+    private void showServerOptions(ServerModel server) {
+        boolean favorite = Utils.isServerInFavorites(this, server.address());
+        List<String> options = new ArrayList<>();
+        options.add(getString(R.string.join_server));
+        options.add(getString(favorite ? R.string.remove_favorite : R.string.add_to_favorites));
+        options.add("Copy address");
+        if (currentTab == ServerAdapter.MODE_FAVORITES) {
+            options.add(getString(R.string.delete_server));
         }
-        updateDeleteVisibility();
-    }
-
-    private void onServerSelected(ServerModel server) {
-        int gen = ++detailsGeneration;
-        updateDeleteVisibility();
-
-        if (server == null) {
-            detailAddress = null;
-            infoEmpty.setVisibility(View.VISIBLE);
-            infoBody.setVisibility(View.GONE);
-            playersData.clear();
-            playersAdapter.notifyDataSetChanged();
-            rulesData.clear();
-            rulesAdapter.notifyDataSetChanged();
-            return;
-        }
-
-        // the same server is re-announced whenever its query refreshes: keep the lists on screen then
-        boolean sameServer = server.address().equals(detailAddress);
-        detailAddress = server.address();
-
-        infoEmpty.setVisibility(View.GONE);
-        infoBody.setVisibility(View.VISIBLE);
-        infoServerName.setText(server.server_name);
-        infoAddress.setText(server.address());
-        infoLock.setVisibility("1".equals(server.server_password) ? View.VISIBLE : View.GONE);
-
-        String ping = server.server_ping;
-        boolean hasPing = !("-".equals(ping) || ping.isEmpty());
-        statPlayers.setText(server.server_players + "/" + server.server_maxplayers);
-        statPing.setText(hasPing ? ping + " ms" : "—");
-        statPing.setTextColor(hasPing ? ServerAdapter.pingColor(this, ping) : getColor(R.color.launcher_text_dim));
-        String lang = ServerAdapter.meaningful(server.server_language);
-        statLang.setText(lang.isEmpty() ? "—" : lang);
-
-        updateFavoriteButton(server);
-        btnFavorite.setOnClickListener(v -> toggleFavorite(server));
-
-        if (!sameServer) {
-            String website = sanitizeUrl(server.server_website);
-            infoServerMeta.setText(website);
-            infoServerMeta.setVisibility(website.isEmpty() ? View.GONE : View.VISIBLE);
-            infoServerMeta.setOnClickListener(null);
-
-            playersData.clear();
-            playersAdapter.notifyDataSetChanged();
-            rulesData.clear();
-            rulesAdapter.notifyDataSetChanged();
-            playersList.setVisibility(View.GONE);
-            playersEmpty.setVisibility(View.VISIBLE);
-            playersEmpty.setText(R.string.loading);
-            rulesHeader.setVisibility(View.GONE);
-            rulesList.setVisibility(View.GONE);
-            updateLinkButtons(server, "", "");
-
-            infoBody.animate().cancel();
-            infoBody.setAlpha(0f);
-            infoBody.animate().alpha(1f).setDuration(180).start();
-        }
-
-        // fetch player list & rules in background
-        String address = server.address();
-        String charset = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getString("charset", "GBK");
-        detailExecutor.execute(() -> {
-            List<String[]> players = new ArrayList<>();
-            List<String[]> rules = new ArrayList<>();
-            SampQuery query = null;
-            try {
-                query = new SampQuery(server.server_host, Integer.parseInt(server.server_port), charset);
-                players = query.getPlayers();
-                rules = query.getRules();
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                if (query != null) {
-                    query.close();
-                }
-            }
-
-            String weburl = "", discordFromRules = "";
-            List<String[]> visibleRules = new ArrayList<>();
-            for (String[] rule : rules) {
-                String key = rule[0].toLowerCase();
-                if ((key.equals("weburl") || key.equals("url") || key.equals("website")) && weburl.isEmpty()) {
-                    weburl = rule[1];
-                }
-                if (key.contains("discord") && discordFromRules.isEmpty()) {
-                    discordFromRules = rule[1];
-                }
-                if (!sanitizeUrl(rule[1]).isEmpty()) {
-                    visibleRules.add(rule);
-                }
-            }
-
-            List<String[]> finalPlayers = players;
-            List<String[]> finalRules = visibleRules;
-            String finalWeburl = weburl;
-            String finalDiscord = discordFromRules;
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (gen != detailsGeneration || !address.equals(serverAdapter.getSelected() != null ? serverAdapter.getSelected().address() : null)) {
-                    return;
-                }
-                playersData.clear();
-                playersData.addAll(finalPlayers);
-                playersAdapter.notifyDataSetChanged();
-                playersList.setVisibility(finalPlayers.isEmpty() ? View.GONE : View.VISIBLE);
-                playersEmpty.setVisibility(finalPlayers.isEmpty() ? View.VISIBLE : View.GONE);
-                playersEmpty.setText(R.string.no_players);
-
-                rulesData.clear();
-                rulesData.addAll(finalRules);
-                rulesAdapter.notifyDataSetChanged();
-                rulesHeader.setVisibility(finalRules.isEmpty() ? View.GONE : View.VISIBLE);
-                rulesList.setVisibility(finalRules.isEmpty() ? View.GONE : View.VISIBLE);
-
-                updateLinkButtons(server, finalWeburl, finalDiscord);
-            });
-        });
-    }
-
-    private void updateLinkButtons(ServerModel server, String weburl, String discordFromRules) {
-        String website = sanitizeUrl(!server.server_website.isEmpty() ? server.server_website : weburl);
-        String discord = sanitizeUrl(!server.server_discord.isEmpty() ? server.server_discord : discordFromRules);
-
-        if (!website.isEmpty()) {
-            infoServerMeta.setText(website);
-            infoServerMeta.setVisibility(View.VISIBLE);
-            infoServerMeta.setOnClickListener(v -> openLink(website));
-        } else {
-            infoServerMeta.setVisibility(View.GONE);
-        }
-
-        if (discord.isEmpty()) {
-            linksContainer.setVisibility(View.GONE);
-            return;
-        }
-        linksContainer.setVisibility(View.VISIBLE);
-        discordRow.setVisibility(View.VISIBLE);
-        discordText.setText(discord);
-        discordRow.setOnClickListener(v -> openLink(discord));
-    }
-
-    private static String sanitizeUrl(String url) {
-        if (url == null) return "";
-        String trimmed = url.trim();
-        return trimmed.equalsIgnoreCase("null") || trimmed.length() < 4 ? "" : trimmed;
-    }
-
-    private void updateFavoriteButton(ServerModel server) {
-        boolean fav = Utils.isServerInFavorites(this, server.address());
-        btnFavorite.setColorFilter(fav ? LauncherThemeManager.getAccentColor(this) : getColor(R.color.launcher_text_dim));
-        btnFavorite.setContentDescription(getString(fav ? R.string.remove_favorite : R.string.add_to_favorites));
+        new AlertDialog.Builder(this)
+                .setTitle(server.server_name)
+                .setItems(options.toArray(new String[0]), (dialog, which) -> {
+                    String picked = options.get(which);
+                    if (picked.equals(getString(R.string.join_server))) {
+                        connectToServer(server);
+                    } else if (picked.equals("Copy address")) {
+                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) {
+                            cm.setPrimaryClip(ClipData.newPlainText("server", server.address()));
+                            Toast.makeText(this, R.string.address_copied, Toast.LENGTH_SHORT).show();
+                        }
+                    } else if (picked.equals(getString(R.string.delete_server))) {
+                        try {
+                            Utils.deleteServerFromFavorites(this, server.address());
+                            Toast.makeText(this, R.string.server_removed, Toast.LENGTH_SHORT).show();
+                            refreshServers();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    } else {
+                        toggleFavorite(server);
+                    }
+                })
+                .show();
     }
 
     private void toggleFavorite(ServerModel server) {
@@ -679,35 +455,20 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         } else if (Utils.addServerToFavorites(this, address)) {
             Toast.makeText(this, R.string.server_added, Toast.LENGTH_LONG).show();
         }
-        updateFavoriteButton(server);
         if (currentTab == ServerAdapter.MODE_FAVORITES) {
             refreshServers();
         }
     }
 
-    private void openLink(String url) {
-        try {
-            if (!url.startsWith("http://") && !url.startsWith("https://")) {
-                url = "https://" + url;
-            }
-            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void connectToSelectedServer() {
-        ServerModel server = serverAdapter.getSelected();
+    private void connectToServer(ServerModel server) {
         if (server == null) {
             Toast.makeText(this, R.string.no_server_selected, Toast.LENGTH_LONG).show();
             return;
         }
-
         if (!Utils.isOnline(this)) {
             Toast.makeText(this, R.string.no_internet, Toast.LENGTH_LONG).show();
             return;
         }
-
         showJoinDialog(server);
     }
 
@@ -863,13 +624,14 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         }
     }
 
-    /** Form dialogs keep a compact fixed width instead of the alert default (65% of the screen). */
+    /** Form dialogs keep a compact width instead of the alert default. */
     private void showFormDialog(AlertDialog dialog) {
         dialog.show();
         if (dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(
-                    getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._300sdp),
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            int width = Math.min(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.88f),
+                    (int) (340 * getResources().getDisplayMetrics().density));
+            dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
     }
 
@@ -901,15 +663,14 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
     @Override
     protected void onDestroy() {
         LauncherThemeManager.removeListener(this);
-        detailExecutor.shutdownNow();
         if (serverAdapter != null) serverAdapter.shutdown();
         super.onDestroy();
     }
 
     @Override
     public void onBackPressed() {
-        if (currentPage != PAGE_SERVERS) {
-            showPage(PAGE_SERVERS);
+        if (currentPage != PAGE_HOME) {
+            showPage(PAGE_HOME);
             return;
         }
         quitApp();

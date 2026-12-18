@@ -1,3 +1,27 @@
+# ShY Launcher (fork of siwode1/samp-mobile)
+
+Portrait ShY rebrand of the SA-MP Mobile launcher:
+
+- App name **ShY Launcher** with the gold S logo as the launcher icon.
+- Portrait splash (CHECKING FOR UPDATE) over the gold Shine background.
+- When the game data pack is missing, a **GAME FILES DOWNLOAD** card offers
+  `files.zip` (635.6 MB, MediaFire); START DOWNLOAD switches the status to
+  **DOWNLOAD files.zip** with real progress (resumable), then extracts the
+  pack into the app files directory and opens the main menu.
+- Portrait main menu with a yellow bottom bar: **Home / Play / Settings**.
+  Play shows the **Favorite | Search** server list (green unlocked / red
+  locked icons, Add New Server); tap a server to join, long-press for
+  favorite/copy/delete options. Settings keeps the full settings panels
+  under a centered Settings header.
+- The game itself still runs in landscape.
+
+CI (`.github/workflows/build.yml`) builds a compile-check APK with
+`-PskipGtasaCheck=true` because the proprietary GTA:SA v2.10 binaries are
+not in this repository; build a playable APK locally after
+`tools/prepare_gtasa.py` (see below).
+
+---
+
 # SA-MP Mobile
 
 面向 **GTA: San Andreas Android v2.10** 的 Android 原生 SA-MP 联机客户端（Java 启动器 + C++ 原生库 `libSAMPMOBILE.so`），支持 `arm64-v8a` 与 `armeabi-v7a` 双架构构建。

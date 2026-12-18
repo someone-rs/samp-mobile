@@ -1,0 +1,40 @@
+name: Build ShY Launcher
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK and CMake
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;25.1.8937393" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+
+      # NOTE: the proprietary GTA:SA v2.10 binaries (libGTASA.so) and APK
+      # assets are not in this repository, so CI builds with
+      # -PskipGtasaCheck=true. The resulting APK validates the launcher and
+      # native code; a playable APK is built locally after running
+      # tools/prepare_gtasa.py from your own GTA:SA v2.10 copy.
+      - name: Build debug APK (compile check)
+        run: ./gradlew assembleDebug -PskipGtasaCheck=true --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shy-launcher-debug
+          path: app/build/outputs/apk/debug/samp.apk

@@ -1,70 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingTop="30dp">
 
-    <!-- second-level tabs | restore defaults -->
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_38sdp"
-        android:background="@drawable/ui_header_bg"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/_6sdp"
-        android:paddingEnd="@dimen/_10sdp">
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="18dp">
 
-        <com.sampmobile.launcher.ui.widget.GtaTabStrip
-            android:id="@+id/settings_tabs"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/settings"
+            android:textColor="@color/white"
+            android:textSize="26sp" />
 
         <LinearLayout
             android:id="@+id/restore_button"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/_24sdp"
-            android:layout_marginStart="@dimen/_8sdp"
-            android:background="@drawable/launcher_btn_outline"
+            android:layout_height="36dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="@drawable/shy_btn_outline_pill"
+            android:contentDescription="@string/restore_defaults"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingStart="@dimen/_8sdp"
-            android:paddingEnd="@dimen/_10sdp">
+            android:paddingHorizontal="12dp">
 
             <ImageView
-                android:layout_width="@dimen/_10sdp"
-                android:layout_height="@dimen/_10sdp"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
                 android:src="@drawable/ic_restore"
-                android:tint="@color/launcher_accent"
+                android:tint="@color/white"
                 tools:ignore="ContentDescription" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/_4sdp"
-                android:text="@string/restore_defaults"
-                android:textColor="@color/launcher_text"
-                android:textSize="@dimen/_8ssp"
-                android:textStyle="bold" />
         </LinearLayout>
-    </LinearLayout>
+    </FrameLayout>
 
-    <View
+    <com.sampmobile.launcher.ui.widget.GtaTabStrip
+        android:id="@+id/settings_tabs"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/ui_hairline" />
+        android:layout_height="44dp"
+        android:layout_marginTop="10dp"
+        android:paddingHorizontal="10dp" />
 
-    <!-- 设置面板区 -->
     <FrameLayout
         android:id="@+id/settings_panels"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <!-- The nine panels live in settings_panel_*.xml and are inflated one per idle slot
-             (SettingsPageFragment.ViewBuilder), so pre-warming never stalls the launcher. -->
-
-        </FrameLayout>
+        android:layout_weight="1" />
 </LinearLayout>

@@ -16,6 +16,7 @@ import android.os.Messenger;
 import android.os.RemoteException;
 import android.util.Log;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,14 +27,23 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.joom.paranoid.Obfuscate;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
 import pub.devrel.easypermissions.EasyPermissions;
+import com.sampmobile.launcher.utils.GameDataDownloader;
+import com.sampmobile.launcher.utils.GameDataImporter;
 import com.sampmobile.launcher.utils.Logcat;
 import com.sampmobile.launcher.utils.Utils;
 
+/**
+ * Portrait ShY splash: CHECKING FOR UPDATE, then either the main menu or the
+ * GAME FILES DOWNLOAD offer when the game data pack is missing. Tapping
+ * START DOWNLOAD switches the status line to DOWNLOAD files.zip with a real
+ * progress bar, extracts the pack, and continues to the main menu.
+ */
 @Obfuscate
 public class SplashActivity extends AppCompatActivity implements GLSurfaceView.Renderer, EasyPermissions.PermissionCallbacks {
     private static final int PERMISSION_REQUEST_CODE = 1337;
@@ -60,6 +70,15 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     GLSurfaceView glSurfaceView;
 
     Logcat logcat;
+
+    private TextView statusText;
+    private TextView progressDetail;
+    private ProgressBar progressBar;
+    private View downloadCard;
+    private TextView downloadCardDetail;
+    private TextView btnStartDownload;
+    private final AtomicBoolean downloadCancelled = new AtomicBoolean(false);
+    private volatile boolean downloading = false;
 
     private final ServiceConnection mConnection = new ServiceConnection() {
         @Override
@@ -92,13 +111,22 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         glSurfaceView = findViewById(R.id.surface);
         glSurfaceView.setRenderer(this);
 
+        statusText = findViewById(R.id.status_text);
+        progressDetail = findViewById(R.id.progress_detail);
+        progressBar = findViewById(R.id.progress_bar);
+        downloadCard = findViewById(R.id.download_card);
+        downloadCardDetail = findViewById(R.id.download_card_detail);
+        btnStartDownload = findViewById(R.id.btn_start_download);
+        btnStartDownload.setOnClickListener(v -> startDownload());
+
         ((TextView) findViewById(R.id.version_text)).setText("v" + BuildConfig.VERSION_NAME);
 
         String[] requiredPermissions = getRequiredPermissions();
         if (EasyPermissions.hasPermissions(this, requiredPermissions)) {
             startApp();
         } else {
-            EasyPermissions.requestPermissions(this, "请允许应用所需权限", PERMISSION_REQUEST_CODE, requiredPermissions);
+            EasyPermissions.requestPermissions(this, "Please allow the permissions the app needs",
+                    PERMISSION_REQUEST_CODE, requiredPermissions);
         }
     }
 
@@ -121,6 +149,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     @Override
     protected void onDestroy() {
         mStartHandler.removeCallbacksAndMessages(null);
+        downloadCancelled.set(true);
         super.onDestroy();
         if (mBound) {
             mBound = false;
@@ -155,30 +184,36 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         }
     }
 
+    private boolean isGameDataReady() {
+        return GameDataImporter.isGameDataReady(getExternalFilesDir(null));
+    }
+
     private void startApp() {
         if (mAppStarted || isFinishing() || isDestroyed()) {
             return;
         }
         if (!Utils.isOnline(this)) {
-            // dialog
+            if (!isGameDataReady()) {
+                showDownloadCard("No internet connection. Connect to download files.zip (635.6 MB).");
+                return;
+            }
             new AlertDialog.Builder(this)
-                    .setTitle("没有网络连接！")
-                    .setMessage("请连接网络后重试。")
-                    .setPositiveButton("重试", (dialog, which) -> {
+                    .setTitle("No internet connection!")
+                    .setMessage("Please connect to the internet and try again.")
+                    .setPositiveButton("Retry", (dialog, which) -> {
                         dialog.dismiss();
                         startApp();
-                    }).setNegativeButton("单机模式", (dialog, which) -> {
+                    }).setNegativeButton("Offline Mode", (dialog, which) -> {
                         if (isFinishing() || isDestroyed()) return;
-                        AlertDialog alertDialog = new AlertDialog.Builder(this)
+                        new AlertDialog.Builder(this)
                                 .setTitle(R.string.offline_mode)
-                                .setMessage("确定要以单机模式启动游戏吗？")
-                                .setPositiveButton("是", (dialog2, which2) -> {
+                                .setMessage(R.string.offline_mode_confirm)
+                                .setPositiveButton(R.string.yes, (dialog2, which2) -> {
                                     getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
                                             .edit()
                                             .putBoolean("offline_mode", true)
                                             .commit();
                                     Utils.saveSettings(this);
-                                    // start game
                                     try {
                                         Intent intent = new Intent(this, com.sampmobile.game.SAMP.class);
                                         intent.putExtra("extra_check", "sampmobile1337");
@@ -187,13 +222,12 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                                         e.printStackTrace();
                                     }
                                 })
-                                .setNegativeButton("否", (dialog2, which2) -> {
+                                .setNegativeButton(R.string.no, (dialog2, which2) -> {
                                     dialog2.dismiss();
                                     startApp();
                                 })
                                 .setCancelable(false)
-                                .create();
-                        alertDialog.show();
+                                .show();
                     }).setCancelable(false).show();
             return;
         }
@@ -203,7 +237,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         mStartHandler.postDelayed(() -> {
             if (isFinishing() || isDestroyed() || mBound) return;
             mBound = bindService(new Intent(this, UpdateService.class), mConnection, Context.BIND_AUTO_CREATE);
-        }, 2500);
+        }, 1800);
     }
 
     private void startMain() {
@@ -217,6 +251,94 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                 e.printStackTrace();
             }
         }
+    }
+
+    /** Data pack missing: offer the download, exactly like the Figma card. */
+    private void showDownloadCard(String detail) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            statusText.setText("CHECKING FOR UPDATE");
+            progressDetail.setText("");
+            progressBar.setIndeterminate(true);
+            if (detail != null && !detail.isEmpty()) {
+                downloadCardDetail.setText(detail);
+            }
+            downloadCard.setVisibility(View.VISIBLE);
+        });
+    }
+
+    private void startDownload() {
+        if (downloading) return;
+        if (!Utils.isOnline(this)) {
+            Toast.makeText(this, R.string.no_internet, Toast.LENGTH_LONG).show();
+            return;
+        }
+        downloading = true;
+        downloadCancelled.set(false);
+        downloadCard.setVisibility(View.GONE);
+        statusText.setText("DOWNLOAD " + GameDataDownloader.FILE_NAME);
+        progressDetail.setText("");
+        progressBar.setIndeterminate(true);
+        progressBar.setProgress(0);
+
+        Thread worker = new Thread(() -> {
+            try {
+                GameDataImporter.ImportResult result = GameDataDownloader.downloadAndExtract(
+                        this,
+                        new GameDataDownloader.Listener() {
+                            @Override
+                            public void onPhase(String phase) {
+                                runOnUiThread(() -> {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    statusText.setText(phase);
+                                    progressDetail.setText("");
+                                    progressBar.setIndeterminate(true);
+                                });
+                            }
+
+                            @Override
+                            public void onProgress(int percent, String detail) {
+                                runOnUiThread(() -> {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    if (percent >= 0) {
+                                        progressBar.setIndeterminate(false);
+                                        progressBar.setProgress(percent);
+                                    }
+                                    progressDetail.setText(detail != null ? detail : "");
+                                });
+                            }
+                        },
+                        downloadCancelled);
+
+                runOnUiThread(() -> {
+                    downloading = false;
+                    if (isFinishing() || isDestroyed()) return;
+                    if (result.ready) {
+                        statusText.setText("DOWNLOAD COMPLETE");
+                        progressDetail.setText(result.extractedFiles + " files extracted");
+                        progressBar.setIndeterminate(false);
+                        progressBar.setProgress(100);
+                        mStartHandler.postDelayed(this::startMain, 700);
+                    } else {
+                        statusText.setText("DOWNLOAD INCOMPLETE");
+                        btnStartDownload.setText("RETRY DOWNLOAD");
+                        showDownloadCard("files.zip was extracted but core files are still missing: "
+                                + String.join(", ", result.missingCoreFiles));
+                    }
+                });
+            } catch (Exception e) {
+                Log.e("SplashActivity", "Game data download failed", e);
+                runOnUiThread(() -> {
+                    downloading = false;
+                    if (isFinishing() || isDestroyed()) return;
+                    statusText.setText("DOWNLOAD FAILED");
+                    btnStartDownload.setText("RETRY DOWNLOAD");
+                    String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                    showDownloadCard(msg + "\nTap retry to continue the download.");
+                });
+            }
+        }, "GameDataDownloader");
+        worker.start();
     }
 
     @Override
@@ -239,14 +361,6 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         } else {
             type = Utils.GPUType.ETC;
         }
-
-        /*if (extensions.contains("pvr")) {
-            type = Utils.GPUType.PVR;
-        } else if (extensions.contains("dxt")) {
-            type = Utils.GPUType.DXT;
-        } else {
-            type = Utils.GPUType.ETC;
-        }*/
 
         Utils.GPU_TYPE = type;
         Log.i("SplashActivity", "GPU_TYPE: " + Utils.GPU_TYPE.name());
@@ -274,8 +388,6 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     }
 
     public void checkUpdate() {
-        // Log.i("SplashActivity", "checkUpdate");
-
         Message obtain = Message.obtain(null, 0);
         obtain.replyTo = mMessenger;
 
@@ -332,23 +444,10 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                 }
                 Log.i("SplashActivity", "gameStatus = " + gameStatus);
 
-                if (gameStatus == UpdateActivity.GameStatus.GameFilesUpdateRequired) {
-                    try {
-                        new AlertDialog.Builder(SplashActivity.this)
-                                .setTitle("更新：").setMessage("游戏文件需要更新！")
-                                .setPositiveButton("更新", (dialog, which) -> {
-                                    Intent intent = new Intent(SplashActivity.this, UpdateActivity.class);
-                                    intent.putExtra("mode", UpdateActivity.UpdateMode.GameUpdate.name());
-                                    startActivity(intent);
-                                    finish();
-                                }).setNegativeButton("否", (dialog, which) -> {
-                                    startMain();
-                                }).setCancelable(false).show();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                } else {
+                if (isGameDataReady()) {
                     startMain();
+                } else {
+                    showDownloadCard(null);
                 }
             }
         }
@@ -363,9 +462,10 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
 
     public void quitApp() {
         if ((System.currentTimeMillis() - quit_time) > 2000) {
-            Toast.makeText(this, "再按一次退出", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.press_again_quit, Toast.LENGTH_LONG).show();
             quit_time = System.currentTimeMillis();
         } else {
+            downloadCancelled.set(true);
             finish();
         }
     }

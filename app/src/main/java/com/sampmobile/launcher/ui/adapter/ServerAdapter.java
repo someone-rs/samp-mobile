@@ -8,7 +8,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -53,27 +52,28 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
         void onListLoaded();
     }
 
+    public interface OnServerLongClickListener {
+        void onServerLongClick(ServerModel server);
+    }
+
     static class ViewHolder extends RecyclerView.ViewHolder {
         LinearLayout server_item;
         TextView server_name;
         TextView server_ping;
-        ImageView server_password;
+        ImageView server_lock;
+        TextView server_address;
         TextView server_gamemode;
         TextView server_players;
-        View server_status;
-        ProgressBar server_players_bar;
 
         public ViewHolder(View itemView) {
             super(itemView);
             server_item = itemView.findViewById(R.id.server_item);
             server_name = itemView.findViewById(R.id.server_name);
             server_ping = itemView.findViewById(R.id.server_ping);
-            server_password = itemView.findViewById(R.id.server_password);
+            server_lock = itemView.findViewById(R.id.server_lock);
+            server_address = itemView.findViewById(R.id.server_address);
             server_gamemode = itemView.findViewById(R.id.server_gamemode);
             server_players = itemView.findViewById(R.id.server_players);
-            server_status = itemView.findViewById(R.id.server_status);
-            server_players_bar = itemView.findViewById(R.id.server_players_bar);
-            LauncherFonts.applyCondensed(server_ping, server_players);
         }
     }
 
@@ -119,6 +119,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
     private volatile int generation = 0;
     private OnServerSelectListener selectListener;
     private OnListLoadedListener listLoadedListener;
+    private OnServerLongClickListener longClickListener;
 
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService queryPool = Executors.newFixedThreadPool(QUERY_POOL_SIZE);
@@ -135,6 +136,10 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
 
     public void setOnListLoadedListener(OnListLoadedListener listener) {
         this.listLoadedListener = listener;
+    }
+
+    public void setOnServerLongClickListener(OnServerLongClickListener listener) {
+        this.longClickListener = listener;
     }
 
     public int getMode() {
@@ -215,42 +220,30 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
         viewHolder.server_name.setText(server.server_name);
         String ping = server.server_ping;
         boolean hasPing = !("-".equals(ping) || ping.isEmpty());
-        viewHolder.server_ping.setText(hasPing ? ping + " ms" : "—");
-        int pingColor = pingColor(activity, ping);
-        viewHolder.server_ping.setTextColor(pingColor);
-        viewHolder.server_status.setBackgroundTintList(ColorStateList.valueOf(pingColor));
+        viewHolder.server_ping.setText(hasPing ? ping + " ms" : "");
+        viewHolder.server_ping.setTextColor(pingColor(activity, ping));
 
+        boolean locked = "1".equals(server.server_password);
+        viewHolder.server_lock.setImageResource(locked ? R.drawable.ic_locked : R.drawable.ic_unlocked);
+        viewHolder.server_lock.setImageTintList(ColorStateList.valueOf(
+                locked ? 0xFFFF1744 : 0xFF00E676));
+
+        viewHolder.server_address.setText("Address: " + server.address());
         String gamemode = meaningful(server.server_gamemode);
-        String lang = meaningful(server.server_language);
-        if (gamemode.isEmpty() && lang.isEmpty()) {
-            viewHolder.server_gamemode.setText(server.address());
-        } else if (gamemode.isEmpty() || lang.isEmpty()) {
-            viewHolder.server_gamemode.setText(gamemode + lang);
-        } else {
-            viewHolder.server_gamemode.setText(gamemode + "  ·  " + lang);
-        }
-
-        int players = parseIntSafe(server.server_players);
-        int maxPlayers = parseIntSafe(server.server_maxplayers);
-        viewHolder.server_players.setText(server.server_players + "/" + server.server_maxplayers);
-        viewHolder.server_players.setTextColor(activity.getColor(players > 0 ? R.color.launcher_text : R.color.launcher_text_dim));
-        viewHolder.server_players_bar.setProgress(maxPlayers > 0 ? Math.min(100, players * 100 / maxPlayers) : 0);
-        viewHolder.server_password.setVisibility(server.server_password.equals("1") ? View.VISIBLE : View.GONE);
+        viewHolder.server_gamemode.setText("Gamemode: " + (gamemode.isEmpty() ? "-" : gamemode));
+        viewHolder.server_players.setText(
+                "Players: " + server.server_players + "/" + server.server_maxplayers);
 
         boolean selected = server.address().equals(selectedAddress);
-        int accentColor = LauncherThemeManager.getAccentColor(activity);
-        viewHolder.server_players_bar.setProgressTintList(ColorStateList.valueOf(accentColor));
         if (selected) {
-            viewHolder.server_item.setBackground(LauncherThemeManager.createSelectedRowDrawable(activity, accentColor));
+            viewHolder.server_item.setBackground(LauncherThemeManager.createSelectedRowDrawable(
+                    activity, LauncherThemeManager.getAccentColor(activity)));
         } else {
-            viewHolder.server_item.setBackgroundResource(R.drawable.ui_row_bg);
+            viewHolder.server_item.setBackgroundResource(R.drawable.shy_server_row);
         }
 
         viewHolder.server_item.setOnClickListener(v -> {
             String address = server.address();
-            if (address.equals(selectedAddress)) {
-                return;
-            }
             String old = selectedAddress;
             selectedAddress = address;
             int count = serverModel.size();
@@ -261,6 +254,13 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
                 }
             }
             if (selectListener != null) selectListener.onServerSelected(server);
+        });
+        viewHolder.server_item.setOnLongClickListener(v -> {
+            if (longClickListener != null) {
+                longClickListener.onServerLongClick(server);
+                return true;
+            }
+            return false;
         });
     }
 
