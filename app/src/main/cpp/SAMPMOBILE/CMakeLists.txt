@@ -12,6 +12,7 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/Deps/spdlog/include
     ${CMAKE_CURRENT_SOURCE_DIR}/Deps/Opus/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/Deps/Bass
 )
 
 file(GLOB INCLUDE_FILES
