@@ -13,7 +13,7 @@
         android:layout_gravity="center"
         android:background="@drawable/dialog_bg"
         android:clickable="true"
-        android:padding="4px"
+        android:padding="10px"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -31,7 +31,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_max="1680.0px"
-            app:layout_constraintWidth_min="560.0px">
+            app:layout_constraintWidth_min="820.0px">
 
             <View
                 android:id="@+id/dialog_caption_bg"
@@ -47,7 +47,9 @@
                 android:id="@+id/dialog_caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="5px"
+                android:layout_marginStart="12px"
+                android:layout_marginTop="8px"
+                android:layout_marginBottom="8px"
                 android:ellipsize="end"
                 android:fontFamily="@font/roboto_medium"
                 android:gravity="start"
@@ -56,7 +58,7 @@
                 android:singleLine="true"
                 android:text="Caption"
                 android:textColor="#ffffffff"
-                android:textSize="28.0px"
+                android:textSize="24.0px"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.0"
@@ -67,7 +69,9 @@
                 android:id="@+id/dialog_text_layout"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="24.0px"
+                android:layout_margin="12.0px"
+                android:background="@drawable/dialog_list_bg"
+                android:padding="14.0px"
                 android:fadeScrollbars="false"
                 android:scrollbarSize="@dimen/_3sdp"
                 android:scrollbarThumbVertical="@drawable/dialog_scrollbar"
@@ -94,7 +98,7 @@
                         android:layout_height="wrap_content"
                         android:text="Text\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText"
                         android:textColor="#ffffffff"
-                        android:textSize="26.0px"
+                        android:textSize="23.0px"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -106,7 +110,7 @@
                 android:id="@+id/dialog_input_layout"
                 android:layout_width="0.0dip"
                 android:layout_height="wrap_content"
-                android:layout_margin="24.0px"
+                android:layout_margin="12.0px"
                 android:background="@drawable/samp_border"
                 android:visibility="visible"
                 app:layout_constraintBottom_toTopOf="@+id/dialog_buttons"
@@ -124,14 +128,14 @@
                     android:inputType="textShortMessage"
                     android:lines="1"
                     android:maxLines="1"
-                    android:paddingStart="24.0px"
-                    android:paddingTop="20.0px"
-                    android:paddingEnd="24.0px"
-                    android:paddingBottom="20.0px"
+                    android:paddingStart="14.0px"
+                    android:paddingTop="10.0px"
+                    android:paddingEnd="14.0px"
+                    android:paddingBottom="10.0px"
                     android:singleLine="true"
                     android:textColor="#ffffffff"
                     android:textColorHint="#7affffff"
-                    android:textSize="28.0px"
+                    android:textSize="24.0px"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -158,9 +162,9 @@
                     android:id="@+id/dialog_tablist_row"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingStart="32.0px"
-                    android:paddingEnd="64.0px"
-                    android:paddingBottom="12.0px"
+                    android:paddingStart="18.0px"
+                    android:paddingEnd="36.0px"
+                    android:paddingBottom="8.0px"
                     android:visibility="visible"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
@@ -176,7 +180,7 @@
                         android:singleLine="true"
                         android:text="Field1"
                         android:textColor="#ffffffff"
-                        android:textSize="28.0px"
+                        android:textSize="24.0px"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -191,7 +195,7 @@
                         android:singleLine="true"
                         android:text="Field2"
                         android:textColor="#ffffffff"
-                        android:textSize="28.0px"
+                        android:textSize="24.0px"
                         app:layout_constraintStart_toEndOf="@+id/dialog_field1"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -206,7 +210,7 @@
                         android:singleLine="true"
                         android:text="Field2"
                         android:textColor="#ffffffff"
-                        android:textSize="28.0px"
+                        android:textSize="24.0px"
                         app:layout_constraintStart_toEndOf="@+id/dialog_field2"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -221,7 +225,7 @@
                         android:singleLine="true"
                         android:text="Field4"
                         android:textColor="#ffffffff"
-                        android:textSize="28.0px"
+                        android:textSize="24.0px"
                         app:layout_constraintStart_toEndOf="@+id/dialog_field3"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -279,22 +283,22 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintWidth_min="170.0px">
+                    app:layout_constraintWidth_min="150.0px">
 
                     <TextView
                         android:id="@+id/button_positive_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="36.0px"
-                        android:layout_marginTop="10.0px"
-                        android:layout_marginEnd="36.0px"
-                        android:layout_marginBottom="10.0px"
+                        android:layout_marginStart="30.0px"
+                        android:layout_marginTop="7.0px"
+                        android:layout_marginEnd="30.0px"
+                        android:layout_marginBottom="7.0px"
                         android:lines="1"
                         android:maxLines="1"
                         android:singleLine="true"
                         android:text="Button1"
                         android:textColor="#ffffffff"
-                        android:textSize="28.0px"
+                        android:textSize="24.0px"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -313,22 +317,22 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/button_positive"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintWidth_min="170.0px">
+                    app:layout_constraintWidth_min="150.0px">
 
                     <TextView
                         android:id="@+id/button_negative_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="36.0px"
-                        android:layout_marginTop="10.0px"
-                        android:layout_marginEnd="36.0px"
-                        android:layout_marginBottom="10.0px"
+                        android:layout_marginStart="30.0px"
+                        android:layout_marginTop="7.0px"
+                        android:layout_marginEnd="30.0px"
+                        android:layout_marginBottom="7.0px"
                         android:lines="1"
                         android:maxLines="1"
                         android:singleLine="true"
                         android:text="Button2"
                         android:textColor="#ffffffff"
-                        android:textSize="28.0px"
+                        android:textSize="24.0px"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
