@@ -31,7 +31,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_max="1680.0px"
-            app:layout_constraintWidth_min="620.0px">
+            app:layout_constraintWidth_min="700.0px">
 
             <View
                 android:id="@+id/dialog_caption_bg"
