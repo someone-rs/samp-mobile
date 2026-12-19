@@ -319,9 +319,9 @@ public class Dialog {
         ConstraintLayout.LayoutParams layoutParams = (ConstraintLayout.LayoutParams) mDialogListLayout.getLayoutParams();
         layoutParams.width = -2;
         // PC-style dialog: list height follows the row count instead of a fixed tall box.
-        int rows = Math.max(1, Math.min(mRowsList.size(), 10));
-        float listHeight = (mDialogStyle == 5 ? 40.0f : 0.0f) + rows * 40.0f + 20.0f;
-        layoutParams.height = (int) Utils.scale(activity, Math.max(130.0f, Math.min(listHeight, 520.0f)));
+        int rows = Math.max(9, Math.min(mRowsList.size(), 18));
+        float listHeight = (mDialogStyle == 5 ? 42.0f : 0.0f) + rows * 42.0f + 20.0f;
+        layoutParams.height = (int) Utils.scale(activity, Math.max(400.0f, Math.min(listHeight, 820.0f)));
         mDialogListLayout.setLayoutParams(layoutParams);
         ConstraintLayout.LayoutParams layoutParams2 = (ConstraintLayout.LayoutParams) mDialogList.getLayoutParams();
         layoutParams2.width = -2;

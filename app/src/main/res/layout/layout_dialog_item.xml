@@ -29,7 +29,7 @@
         android:singleLine="true"
         android:text="Field1\u0009"
         android:textColor="#ffffffff"
-        android:textSize="@dimen/_6sdp"
+        android:textSize="@dimen/_7sdp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -45,7 +45,7 @@
         android:singleLine="true"
         android:text="Field2\u0009"
         android:textColor="#ffffffff"
-        android:textSize="@dimen/_6sdp"
+        android:textSize="@dimen/_7sdp"
         app:layout_constraintStart_toEndOf="@+id/item_field1"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -61,7 +61,7 @@
         android:singleLine="true"
         android:text="Field3\u0009"
         android:textColor="#ffffffff"
-        android:textSize="@dimen/_6sdp"
+        android:textSize="@dimen/_7sdp"
         app:layout_constraintStart_toEndOf="@+id/item_field2"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -77,7 +77,7 @@
         android:singleLine="true"
         android:text="Field4\u0009"
         android:textColor="#ffffffff"
-        android:textSize="@dimen/_6sdp"
+        android:textSize="@dimen/_7sdp"
         app:layout_constraintStart_toEndOf="@+id/item_field3"
         app:layout_constraintTop_toTopOf="parent" />
 
