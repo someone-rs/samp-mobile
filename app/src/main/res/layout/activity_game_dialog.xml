@@ -31,7 +31,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_max="1680.0px"
-            app:layout_constraintWidth_min="660.0px">
+            app:layout_constraintWidth_min="620.0px">
 
             <View
                 android:id="@+id/dialog_caption_bg"
@@ -58,7 +58,7 @@
                 android:singleLine="true"
                 android:text="Caption"
                 android:textColor="#ffffffff"
-                android:textSize="26.0px"
+                android:textSize="24.0px"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.0"
@@ -99,7 +99,7 @@
                         android:layout_height="wrap_content"
                         android:text="Text\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText"
                         android:textColor="#a9c4e4"
-                        android:textSize="26.0px"
+                        android:textSize="24.0px"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -136,7 +136,7 @@
                     android:singleLine="true"
                     android:textColor="#ffffffff"
                     android:textColorHint="#7affffff"
-                    android:textSize="26.0px"
+                    android:textSize="24.0px"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -181,7 +181,7 @@
                         android:singleLine="true"
                         android:text="Field1"
                         android:textColor="#a9c4e4"
-                        android:textSize="26.0px"
+                        android:textSize="25.0px"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -196,7 +196,7 @@
                         android:singleLine="true"
                         android:text="Field2"
                         android:textColor="#a9c4e4"
-                        android:textSize="26.0px"
+                        android:textSize="25.0px"
                         app:layout_constraintStart_toEndOf="@+id/dialog_field1"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -211,7 +211,7 @@
                         android:singleLine="true"
                         android:text="Field2"
                         android:textColor="#a9c4e4"
-                        android:textSize="26.0px"
+                        android:textSize="25.0px"
                         app:layout_constraintStart_toEndOf="@+id/dialog_field2"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -226,7 +226,7 @@
                         android:singleLine="true"
                         android:text="Field4"
                         android:textColor="#a9c4e4"
-                        android:textSize="26.0px"
+                        android:textSize="25.0px"
                         app:layout_constraintStart_toEndOf="@+id/dialog_field3"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -299,7 +299,7 @@
                         android:singleLine="true"
                         android:text="Button1"
                         android:textColor="#ffffffff"
-                        android:textSize="26.0px"
+                        android:textSize="23.0px"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -333,7 +333,7 @@
                         android:singleLine="true"
                         android:text="Button2"
                         android:textColor="#ffffffff"
-                        android:textSize="26.0px"
+                        android:textSize="23.0px"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
