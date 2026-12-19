@@ -95,20 +95,20 @@
 
     <!-- launcher palette -->
     <color name="ic_launcher_bg">#000000</color>
-    <color name="shy_yellow">#FFD60A</color>
-    <color name="shy_gold">#F5B301</color>
+    <color name="shy_yellow">#FFA726</color>
+    <color name="shy_gold">#FF9800</color>
     <color name="shy_on_yellow">#FFFFFF</color>
     <color name="shy_nav_selected">#1A1200</color>
     <color name="launcher_bg">#070608</color>
     <color name="launcher_surface">#17161A</color>
     <color name="launcher_surface_2">#232227</color>
     <color name="launcher_stroke">#1AFFFFFF</color>
-    <color name="launcher_accent">#FFC400</color>
+    <color name="launcher_accent">#FFA726</color>
     <color name="launcher_accent_dim">#29F2B32C</color>
     <color name="launcher_on_accent">#15110A</color>
     <color name="launcher_text">#F4F2EE</color>
     <color name="launcher_text_dim">#A09C96</color>
-    <color name="launcher_gold">#FFC400</color>
+    <color name="launcher_gold">#FFA726</color>
     <color name="launcher_danger">#F0555A</color>
 
     <!-- launcher glass layers (drawn over the sunset backdrop) -->
