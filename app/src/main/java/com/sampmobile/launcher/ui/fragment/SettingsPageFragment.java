@@ -1426,7 +1426,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
                     if (hasCrash) {
                         tv_diag_status_title.setText("Diagnostics: past issues found");
                         tv_diag_status_desc.setText(String.format(Locale.US,
-                                "%d diagnostic records were saved in the background. If you just hit a crash or lag, tap "Copy Feedback Report" below and send it to support or the developer.",
+                                "%d diagnostic records were saved in the background. If you just hit a crash or lag, tap \"Copy Feedback Report\" below and send it to support or the developer.",
                                 finalLogCount));
                     } else if (finalLogCount > 0) {
                         tv_diag_status_title.setText("Diagnostics: OK");
@@ -1626,29 +1626,29 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
     private void populateHelpAndAbout() {
         tv_help_mods_body.setText(
                 "1. Where do I enable and manage mods?\n"
-                + "Go back to the launcher home screen and open the "Mods" section. There you can toggle loaders and manage each mod pack and script.\n\n"
+                + "Go back to the launcher home screen and open the \"Mods\" section. There you can toggle loaders and manage each mod pack and script.\n\n"
                 + "2. How do I install car packs, skins, weapons, and texture/sound mods?\n"
-                + "File replacement works without repacking. Put the downloaded mod folder (.dff models, .txd textures, or sounds) into modloader/ in the game data directory, then enable the resource loader in "Mods". Original data stays untouched.\n\n"
+                + "File replacement works without repacking. Put the downloaded mod folder (.dff models, .txd textures, or sounds) into modloader/ in the game data directory, then enable the resource loader in \"Mods\". Original data stays untouched.\n\n"
                 + "3. How do I use Lua scripts and native plugins?\n"
-                + "• Lua scripts: put .lua files in monetloader/ and enable the script loader in "Mods";\n"
-                + "• Native plugins & graphics patches: enable them in "Mods"; open "Graphics Patch Settings" to toggle rendering fixes.\n\n"
+                + "• Lua scripts: put .lua files in monetloader/ and enable the script loader in \"Mods\";\n"
+                + "• Native plugins & graphics patches: enable them in \"Mods\"; open \"Graphics Patch Settings\" to toggle rendering fixes.\n\n"
                 + "4. The game crashes after installing a new mod. What now?\n"
-                + "Mods can conflict on model IDs or old scripts may be incompatible. Disable the newest mod in "Mods" to get back in, or copy a feedback report from the Logs tab for the developer.");
+                + "Mods can conflict on model IDs or old scripts may be incompatible. Disable the newest mod in \"Mods\" to get back in, or copy a feedback report from the Logs tab for the developer.");
 
         tv_help_faq_body.setText(
                 "1. How do I use free camera, resize the stick, or move buttons?\n"
-                + "• Free camera: enable "Free Camera (No Auto-Center)" in Camera settings and the camera stays where you turn it;\n"
+                + "• Free camera: enable \"Free Camera (No Auto-Center)\" in Camera settings and the camera stays where you turn it;\n"
                 + "• Separate sensitivity: Camera settings has individual on-foot, vehicle, and aiming sensitivity;\n"
-                + "• Custom buttons: tap "Open Button Editor on Join" in Controls (or the HUD key / /hudedit in game) to drag and scale buttons like single-player.\n\n"
+                + "• Custom buttons: tap \"Open Button Editor on Join\" in Controls (or the HUD key / /hudedit in game) to drag and scale buttons like single-player.\n\n"
                 + "2. How do I change camera distance, aim, block, or ride as passenger?\n"
                 + "• Camera distance: tap the camera icon at top right to cycle Near/Standard/Far, or set the default in Camera settings;\n"
                 + "• Aim & shoot: with a gun, tap the crosshair button to aim; tap fire for single shots, hold for auto;\n"
                 + "• Melee block: unarmed or with a melee weapon, hold the block button to guard;\n"
                 + "• Passenger seat: near a vehicle, tap the G icon on the right or press G on the bottom keyboard.\n\n"
                 + "3. Server text shows as garbled characters. How do I fix it?\n"
-                + "Change "Server Text Encoding" in Multiplayer settings: most servers use GBK, some newer ones UTF-8, and Hong Kong/Taiwan servers often BIG5.\n\n"
+                + "Change \"Server Text Encoding\" in Multiplayer settings: most servers use GBK, some newer ones UTF-8, and Hong Kong/Taiwan servers often BIG5.\n\n"
                 + "4. How do I take a clean screenshot without chat or buttons?\n"
-                + "Set capture mode to "Game Only" in Screenshots, or type /ss game in chat for a clean shot with all UI hidden.");
+                + "Set capture mode to \"Game Only\" in Screenshots, or type /ss game in chat for a clean shot with all UI hidden.");
 
         tv_help_commands.setText(
                 "/ss or /screenshot      Take a screenshot (or F8 on the bottom keyboard)\n"
