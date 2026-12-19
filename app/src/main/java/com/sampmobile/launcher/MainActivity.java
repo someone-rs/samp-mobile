@@ -403,10 +403,20 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         updateNavStyles();
     }
 
+    private void openUrl(String url) {
+        try {
+            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     private void initButtons() {
         findViewById(R.id.btn_add).setOnClickListener(v -> showAddServerDialog());
         findViewById(R.id.btn_refresh).setOnClickListener(v -> refreshServers());
         findViewById(R.id.btn_mods).setOnClickListener(v -> showPage(PAGE_MODS));
+        findViewById(R.id.home_discord).setOnClickListener(v -> openUrl("https://discord.gg/Aukt4VAk4U"));
+        findViewById(R.id.home_website).setOnClickListener(v -> openUrl("https://someonee.xyz"));
         findViewById(R.id.btn_offline).setOnClickListener(v -> showOfflineDialog());
     }
 

@@ -376,7 +376,8 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
     }
 
     private List<ServerModel> loadInternet() {
-        List<ServerModel> parsed = new ArrayList<>();
+        List<ServerModel> parsed = loadAbasthan();
+        if (!parsed.isEmpty()) return parsed;
         try {
             String jsonString = Utils.getStringOutputByURL("https://api.open.mp/servers");
             JSONArray serversArray = new JSONArray(jsonString);
@@ -401,6 +402,35 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
                         String.valueOf(serverJson.optInt("pm", 0)),
                         emptyDash(optStr(serverJson, "la")));
                 parsed.add(model);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return parsed;
+    }
+
+    // Primary source: samp-serverlist-api on Abasthan (sa-mp.co.id + open.mp merged).
+    private List<ServerModel> loadAbasthan() {
+        List<ServerModel> parsed = new ArrayList<>();
+        try {
+            String jsonString = Utils.getStringOutputByURL(
+                    "https://cod-yearly-bird.abasthan.app/api/servers?limit=" + INTERNET_LIMIT + "&sort=players");
+            JSONObject root = new JSONObject(jsonString);
+            JSONArray results = root.getJSONArray("results");
+            for (int i = 0; i < results.length(); i++) {
+                JSONObject j = results.getJSONObject(i);
+                String host = optStr(j, "ip");
+                if (host.isEmpty()) continue;
+                String hn = optStr(j, "hostname");
+                parsed.add(new ServerModel(
+                        hn.isEmpty() ? host : hn,
+                        host,
+                        String.valueOf(j.optInt("port", 7777)),
+                        j.optBoolean("passworded", false) ? "1" : "0",
+                        emptyDash(optStr(j, "gamemode")),
+                        String.valueOf(j.optInt("players", 0)),
+                        String.valueOf(j.optInt("maxPlayers", 0)),
+                        emptyDash(optStr(j, "language"))));
             }
         } catch (Exception e) {
             e.printStackTrace();

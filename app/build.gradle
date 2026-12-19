@@ -26,8 +26,8 @@ android {
         applicationId "com.sampmobile.launcher"
         minSdk 24
         targetSdk 35
-        versionCode 10008
-        versionName "1.0.0.8"
+        versionCode 10009
+        versionName "1.0.0.9"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -64,7 +64,10 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
-            // Uses the standard Android debug keystore by default for zero-config fresh-machine builds.
+            // Fixed signing key when provided (CI) so updates install over the old APK.
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
