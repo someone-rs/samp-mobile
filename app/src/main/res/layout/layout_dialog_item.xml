@@ -9,7 +9,7 @@
         android:id="@+id/item_bg"
         android:layout_width="0.0dip"
         android:layout_height="0.0dip"
-        android:background="#FF7A1620"
+        android:background="#FFB92228"
         android:scaleType="fitXY"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
