@@ -91,7 +91,8 @@ public class LauncherThemeManager {
     }
 
     private static boolean isDefaultGoldColor(int color) {
-        if (color == XML_DEFAULT_ACCENT || color == hueToAccentColor(DEFAULT_HUE)) {
+        if (color == XML_DEFAULT_ACCENT || color == hueToAccentColor(DEFAULT_HUE)
+                || color == 0xFFFFA726 || color == 0xFFFF9800) {
             return true;
         }
         int r = Color.red(color);

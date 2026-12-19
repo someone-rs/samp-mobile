@@ -314,6 +314,9 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
         boolean favorite = currentTab == ServerAdapter.MODE_FAVORITES;
         tabFavorite.setBackgroundResource(favorite ? R.drawable.shy_segment_selected : 0);
         tabSearch.setBackgroundResource(favorite ? 0 : R.drawable.shy_segment_selected);
+        int accent = LauncherThemeManager.getAccentColor(this);
+        tabFavorite.setBackgroundTintList(ColorStateList.valueOf(accent));
+        tabSearch.setBackgroundTintList(ColorStateList.valueOf(accent));
     }
 
     private void updateNavStyles() {
@@ -385,6 +388,12 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
     @Override
     public void onThemeColorChanged(int accentColor) {
         LauncherThemeManager.applyThemeToTree(getWindow().getDecorView(), accentColor);
+        View bottomNav = findViewById(R.id.bottom_nav);
+        if (bottomNav != null) {
+            bottomNav.setBackgroundTintList(ColorStateList.valueOf(accentColor));
+        }
+        if (tabFavorite != null) tabFavorite.setBackgroundTintList(ColorStateList.valueOf(accentColor));
+        if (tabSearch != null) tabSearch.setBackgroundTintList(ColorStateList.valueOf(accentColor));
         if (swipeRefreshLayout != null) {
             swipeRefreshLayout.setColorSchemeColors(accentColor);
         }

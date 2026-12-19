@@ -126,6 +126,12 @@ public class Dialog {
         mDialogButtonPositiveText = layout.findViewById(R.id.button_positive_text);
         mDialogButtonNegativeText = layout.findViewById(R.id.button_negative_text);
 
+        final View dialogContainer = layout.findViewById(R.id.dialog);
+        mDialogInput.setOnFocusChangeListener((view, hasFocus) -> {
+            if (dialogContainer != null) {
+                dialogContainer.setTranslationY(hasFocus ? Utils.scale(activity, 56.0f) : 0.0f);
+            }
+        });
         mDialogInput.setOnClickListener(view -> {
             mDialogInput.requestFocus();
             InputMethodManager imm = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -319,9 +325,9 @@ public class Dialog {
         ConstraintLayout.LayoutParams layoutParams = (ConstraintLayout.LayoutParams) mDialogListLayout.getLayoutParams();
         layoutParams.width = -2;
         // PC-style dialog: list height follows the row count instead of a fixed tall box.
-        int rows = Math.max(9, Math.min(mRowsList.size(), 18));
+        int rows = Math.max(5, Math.min(mRowsList.size(), 14));
         float listHeight = (mDialogStyle == 5 ? 42.0f : 0.0f) + rows * 42.0f + 20.0f;
-        layoutParams.height = (int) Utils.scale(activity, Math.max(400.0f, Math.min(listHeight, 820.0f)));
+        layoutParams.height = (int) Utils.scale(activity, Math.max(230.0f, Math.min(listHeight, 620.0f)));
         mDialogListLayout.setLayoutParams(layoutParams);
         ConstraintLayout.LayoutParams layoutParams2 = (ConstraintLayout.LayoutParams) mDialogList.getLayoutParams();
         layoutParams2.width = -2;
