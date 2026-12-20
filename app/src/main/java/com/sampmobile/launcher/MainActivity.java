@@ -512,7 +512,7 @@ public class MainActivity extends AppCompatActivity implements LauncherThemeMana
                 v.findViewById(R.id.join_version_2)};
         final int[] versionValues = {0, 2, 3};
         final int[] version = {0};
-        int savedVersion = prefs.getInt("samp_version", 0);
+        int savedVersion = prefs.getInt("samp_version", 3);
         for (int i = 0; i < versionValues.length; i++) {
             if (versionValues[i] == savedVersion) version[0] = i;
         }

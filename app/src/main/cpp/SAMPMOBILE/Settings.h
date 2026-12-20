@@ -28,6 +28,7 @@ public:
 
 	// settings
 	static char* nick() { return m_nick; }
+	static const char* clientSerial() { return m_clientserial; }
 	static int sampversion() { return m_sampversion; }
 	static bool newinterface() { return m_newinterface; }
 	static bool systemkeyboard() { return m_systemkeyboard; }
@@ -138,6 +139,7 @@ private:
 
 	// settings
 	static char m_nick[30];
+	static char m_clientserial[41];
 	static int m_sampversion;
 	static bool m_newinterface;
 	static bool m_systemkeyboard;

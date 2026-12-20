@@ -1241,6 +1241,31 @@ void CancelEditObject(RPCParameters* rpcParams)
 	EditObject::cancelEdit();
 }
 
+// 0.3.DL custom-model artwork: we do not download/apply DFF/TXD yet, but the
+// server gates spawn on the client finishing the artwork phase (RPC 184).
+// Acknowledge the manifest and finish immediately so DL servers let us in
+// with fallback models instead of hanging on the download gate.
+static bool g_dlFinishSent = false;
+static void DL_SendFinishDownload(RakClientInterface* client) {
+	if (!client || g_dlFinishSent) return;
+	g_dlFinishSent = true;
+	RakNet::BitStream bs;
+	bs.Write(true);
+	client->RPC(&RPC_FinishDownload, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 9, false,
+		UNASSIGNED_NETWORK_ID, nullptr);
+	spdlog::info("[DL] FinishDownload sent (custom models not applied, fallback)");
+}
+void DL_ModelRequest(RPCParameters* rpcParams) {
+	spdlog::info("[DL] ModelRequest manifest received ({} bits)", rpcParams->numberOfBitsOfData);
+}
+void DL_ModelFile(RPCParameters* rpcParams) {
+	spdlog::info("[DL] ModelFile received ({} bits)", rpcParams->numberOfBitsOfData);
+}
+void DL_DownloadCompleted(RPCParameters* rpcParams) {
+	spdlog::info("[DL] DownloadCompleted, finishing artwork gate");
+	if (pNetGame) DL_SendFinishDownload(pNetGame->GetRakClient());
+}
+
 void RegisterRPCs(RakClientInterface* pRakClient)
 {
 	spdlog::info("Registering RPC's..");
@@ -1265,6 +1290,10 @@ void RegisterRPCs(RakClientInterface* pRakClient)
 	if (Client::isDL()) {
 		pRakClient->RegisterAsRemoteProcedureCall(&RPC_ScrDestroyWeaponPickup, DestroyWeaponPickup);
 		pRakClient->RegisterAsRemoteProcedureCall(&RPC_ClientCheck, ClientCheck);
+		g_dlFinishSent = false;
+		pRakClient->RegisterAsRemoteProcedureCall(&RPC_ModelRequest, DL_ModelRequest);
+		pRakClient->RegisterAsRemoteProcedureCall(&RPC_ModelFile, DL_ModelFile);
+		pRakClient->RegisterAsRemoteProcedureCall(&RPC_DownloadCompleted, DL_DownloadCompleted);
 	}
 	pRakClient->RegisterAsRemoteProcedureCall(&RPC_ScmEvent, ScmEvent);
 	pRakClient->RegisterAsRemoteProcedureCall(&RPC_Weather, Weather);
@@ -1323,6 +1352,9 @@ void UnregisterRPCs(RakClientInterface* pRakClient)
 	if (Client::isDL()) {
 		pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrDestroyWeaponPickup);
 		pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ClientCheck);
+		pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ModelRequest);
+		pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ModelFile);
+		pRakClient->UnregisterAsRemoteProcedureCall(&RPC_DownloadCompleted);
 	}
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScmEvent);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_Weather);

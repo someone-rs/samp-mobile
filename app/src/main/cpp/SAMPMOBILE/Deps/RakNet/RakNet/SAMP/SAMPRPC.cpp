@@ -58,6 +58,11 @@ int RPC_VehicleParamsEx = 24;
 int RPC_ShowActor = 171;
 int RPC_HideActor = 172;
 int RPC_ClientCheck = 103; // 0.3.DL anti-cheat probe (server->client and client->server)
+// 0.3.DL artwork / custom model RPCs
+int RPC_ModelRequest = 179;
+int RPC_ModelFile = 183;
+int RPC_FinishDownload = 184;
+int RPC_DownloadCompleted = 185;
 int RPC_ChatBubble = 59;
 
 int RPC_ScrSetPlayerAttachedObject = 113;

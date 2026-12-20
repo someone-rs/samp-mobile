@@ -1,6 +1,7 @@
 #include "../Client.h"
 #include "../Game/Game.h"
 #include "NetGame.h"
+#include "../Settings.h"
 #include "../UI/UI.h"
 #include "RakNet/SAMP/samp_auth.h"
 #include "../Game/AudioStream.h"
@@ -9,10 +10,6 @@
 #include <atomic>
 #include <mutex>
 
-#define AUTH_BS OBFUSCATE("39FB2DEEDB49ACFB8D4EECE6953D2507988CCCF4410")
-// 39FB2DEEDB49ACFB8D4EECE6953D2507988CCCF4410 arz
-// 1031CA8429843C9B8C178B65F3C73602578440D17F8 unarak
-// 15121F6F18550C00AC4B4F8A167D0379BB0ACA99043 build 69
 
 extern UI* pUI;
 extern Game* pGame;
@@ -631,7 +628,8 @@ void NetGame::Packet_ConnectionSucceeded(Packet* pkt)
 	SetGameState(GAMESTATE_AWAIT_JOIN);
 
 	uint8_t byteNameLen = strlen(GetPlayerPool()->GetLocalPlayerName());
-	uint8_t byteAuthBSLen = strlen(AUTH_BS);
+	const char* clientSerial = Settings::clientSerial();
+	uint8_t byteAuthBSLen = (uint8_t) strlen(clientSerial);
 	uint8_t byteClientVerLen = strlen(Client::sampVersion().c_str());
 
 	RakNet::BitStream bsSend;
@@ -641,7 +639,7 @@ void NetGame::Packet_ConnectionSucceeded(Packet* pkt)
 	bsSend.Write(GetPlayerPool()->GetLocalPlayerName(), byteNameLen);
 	bsSend.Write(uiChallenge);
 	bsSend.Write(byteAuthBSLen);
-	bsSend.Write(AUTH_BS, byteAuthBSLen);
+	bsSend.Write(clientSerial, byteAuthBSLen);
 	bsSend.Write(byteClientVerLen);
 	bsSend.Write(Client::sampVersion().c_str(), byteClientVerLen);
 	if (Client::isDL()) {

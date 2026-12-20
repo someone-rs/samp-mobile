@@ -11,6 +11,11 @@
 #include <rapidjson/document.h>
 #include <rapidjson/filereadstream.h>
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <unistd.h>
 
 extern Game* pGame;
 
@@ -23,7 +28,41 @@ char Settings::m_pass[64] = "";
 
 // settings
 char Settings::m_nick[30] = "samp_player";
-int Settings::m_sampversion = 0;
+char Settings::m_clientserial[41] = "";
+
+// Per-install client serial (40 uppercase hex). The launcher generates and
+// persists it (SharedPreferences -> settings.json "client_serial"); native
+// only regenerates in-memory when the stored value is missing/corrupt so the
+// ClientJoin auth field is never the old shared hardcoded serial.
+static bool isValidClientSerial(const char* v) {
+	if (!v || strlen(v) != 40) return false;
+	for (int i = 0; i < 40; i++) {
+		char c = v[i];
+		if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F'))) return false;
+	}
+	return true;
+}
+
+static void ensureClientSerial(char* dst) {
+	if (isValidClientSerial(dst)) return;
+	unsigned char raw[20] = {};
+	FILE* f = fopen("/dev/urandom", "rb");
+	if (f) {
+		if (fread(raw, 1, sizeof(raw), f) != sizeof(raw)) memset(raw, 0, sizeof(raw));
+		fclose(f);
+	}
+	if (raw[0] == 0 && raw[1] == 0) {
+		srand((unsigned int) (time(nullptr) ^ getpid()));
+		for (size_t i = 0; i < sizeof(raw); i++) raw[i] = (unsigned char) (rand() & 0xFF);
+	}
+	static const char* hex = "0123456789ABCDEF";
+	for (int i = 0; i < 20; i++) {
+		dst[i * 2] = hex[raw[i] >> 4];
+		dst[i * 2 + 1] = hex[raw[i] & 0xF];
+	}
+	dst[40] = '\0';
+}
+int Settings::m_sampversion = 3; // default 0.3.DL-R1
 bool Settings::m_newinterface = false;
 bool Settings::m_systemkeyboard = true;
 bool Settings::m_timestamp = false;
@@ -187,13 +226,16 @@ void Settings::initialize()
 	// settings
 	if (!clientObj.HasMember("settings") || !clientObj["settings"].IsObject()) {
 		spdlog::warn("settings.json missing client.settings object, keeping defaults");
+		ensureClientSerial(m_clientserial);
 		m_initialized = true;
 		return;
 	}
 
 	const auto& s = clientObj["settings"];
 	readStringFrom(s, "nick_name", m_nick, sizeof(m_nick));
-	m_sampversion = readIntFrom(s, "samp_version", 0, 0, 3);
+	readStringFrom(s, "client_serial", m_clientserial, sizeof(m_clientserial));
+	ensureClientSerial(m_clientserial);
+	m_sampversion = readIntFrom(s, "samp_version", 3, 0, 3);
 	m_systemkeyboard = readBoolFrom(s, "system_keyboard", true);
 	m_timestamp = readBoolFrom(s, "timestamp", false);
 	m_fastconnect = readBoolFrom(s, "fast_connect", false);

@@ -45,6 +45,27 @@ public class Utils {
         return activeNetworkInfo != null && activeNetworkInfo.isConnectedOrConnecting();
     }
 
+    /**
+     * Stable per-install client serial: 40 uppercase hex chars, generated once
+     * and kept in SharedPreferences. Sent in the ClientJoin auth field instead
+     * of a shared hardcoded serial, so servers can tell devices apart and
+     * whitelist/ban per device.
+     */
+    public static String getOrCreateClientSerial(Context ctx) {
+        SharedPreferences prefs = ctx.getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+        String serial = prefs.getString("client_serial", "");
+        if (serial != null && serial.matches("[0-9A-F]{40}")) {
+            return serial;
+        }
+        byte[] raw = new byte[20];
+        new java.security.SecureRandom().nextBytes(raw);
+        StringBuilder sb = new StringBuilder(40);
+        for (byte b : raw) sb.append(String.format("%02X", b));
+        serial = sb.toString();
+        prefs.edit().putString("client_serial", serial).apply();
+        return serial;
+    }
+
     public static void saveSettings(Context ctx) {
         System.out.println("saveSettings");
 
@@ -80,7 +101,8 @@ public class Utils {
             JSONObject sObj = new JSONObject();
             jSONObject.getJSONObject("client").put("settings", sObj);
             sObj.put("nick_name", settings_prefs.getString("nick_name", "samp_player"));
-            sObj.put("samp_version", settings_prefs.getInt("samp_version", 0));
+            sObj.put("client_serial", getOrCreateClientSerial(ctx));
+            sObj.put("samp_version", settings_prefs.getInt("samp_version", 3)); // default 0.3.DL-R1
             sObj.put("game_version", settings_prefs.getInt("game_version", 0));
             sObj.put("new_interface", settings_prefs.getBoolean("new_interface", false));
             sObj.put("system_keyboard", settings_prefs.getBoolean("system_keyboard", true));
@@ -193,7 +215,7 @@ public class Utils {
 
         SharedPreferences.Editor edit = ctx.getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit();
         edit.putString("nick_name", "samp_player");
-        edit.putInt("samp_version", 0);
+        edit.putInt("samp_version", 3); // default 0.3.DL-R1
         edit.putInt("game_version", 0);
         edit.putBoolean("new_interface", false);
         edit.putBoolean("system_keyboard", true);
