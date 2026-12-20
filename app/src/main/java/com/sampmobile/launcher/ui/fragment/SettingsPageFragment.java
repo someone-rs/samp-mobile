@@ -586,7 +586,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
             });
         }
 
-        bindIndexedDropdown(samp_version, SAMP_VERSION_ITEMS, "samp_version", 0);
+        bindIndexedDropdown(samp_version, SAMP_VERSION_ITEMS, "samp_version", 3);
 
         ArrayAdapter<String> charsetAdapter = createDropdownAdapter(CHARSET_ITEMS);
         charset.setAdapter(charsetAdapter);
@@ -1020,7 +1020,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
         if (slider_theme_hue != null) slider_theme_hue.setValue(hue);
         if (tv_theme_hue_val != null) tv_theme_hue_val.setText(hue + "°");
 
-        samp_version.setText(SAMP_VERSION_ITEMS[Math.min(Math.max(settings_prefs.getInt("samp_version", 0), 0), SAMP_VERSION_ITEMS.length - 1)], false);
+        samp_version.setText(SAMP_VERSION_ITEMS[Math.min(Math.max(settings_prefs.getInt("samp_version", 3), 0), SAMP_VERSION_ITEMS.length - 1)], false);
         charset.setText(settings_prefs.getString("charset", "GBK"), false);
         fps_limit.setText(fpsValueToLabel(settings_prefs.getInt("fps_limit", 0)), false);
 
